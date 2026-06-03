@@ -20,10 +20,8 @@ class Lancamento {
 
   final double valor;
 
-  /// "receita" ou "despesa"
   final String tipo;
 
-  /// Pode ser armazenada no formato yyyy-MM-dd
   final String data;
 
   @ColumnInfo(name: 'categoria_id')

@@ -1,61 +1,58 @@
 import 'package:flutter/material.dart';
-
 import '../database/entities/categoria.dart';
 import '../database/entities/lancamento.dart';
 import '../repositories/lancamento_repository.dart';
-
+ 
 class LancamentoFormScreen extends StatefulWidget {
   final LancamentoRepository repository;
   final Lancamento? lancamento;
-
+ 
   const LancamentoFormScreen({
     super.key,
     required this.repository,
     this.lancamento,
   });
-
+ 
   @override
-  State<LancamentoFormScreen> createState() =>
-      _LancamentoFormScreenState();
+  State<LancamentoFormScreen> createState() => _LancamentoFormScreenState();
 }
-
-class _LancamentoFormScreenState
-    extends State<LancamentoFormScreen> {
+ 
+class _LancamentoFormScreenState extends State<LancamentoFormScreen> {
   final _formKey = GlobalKey<FormState>();
-
+ 
   final descricaoController = TextEditingController();
   final valorController = TextEditingController();
-
+ 
   String tipo = 'receita';
-
+ 
   DateTime dataSelecionada = DateTime.now();
-
+ 
   int categoriaId = 1;
-
+ 
   @override
   void initState() {
     super.initState();
-
+ 
     if (widget.lancamento != null) {
       final l = widget.lancamento!;
-
+ 
       descricaoController.text = l.descricao;
       valorController.text = l.valor.toString();
-
+ 
       tipo = l.tipo;
       categoriaId = l.categoriaId;
-
+ 
       dataSelecionada = DateTime.parse(l.data);
     }
   }
-
+ 
   @override
   void dispose() {
     descricaoController.dispose();
     valorController.dispose();
     super.dispose();
   }
-
+ 
   Future<void> selecionarData() async {
     final data = await showDatePicker(
       context: context,
@@ -63,47 +60,45 @@ class _LancamentoFormScreenState
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-
+ 
     if (data != null) {
       setState(() {
         dataSelecionada = data;
       });
     }
   }
-
+ 
   Future<void> salvar() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
+ 
     final lancamento = Lancamento(
       id: widget.lancamento?.id,
       descricao: descricaoController.text,
       valor: double.parse(
-        valorController.text.replaceAll(',', '.'),
+        valorController.text.replaceAll('.', '').replaceAll(',', '.'),
       ),
       tipo: tipo,
       data: dataSelecionada.toIso8601String(),
       categoriaId: categoriaId,
     );
-
+ 
     await widget.repository.save(lancamento);
-
+ 
     if (mounted) {
       Navigator.pop(context);
     }
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     final editando = widget.lancamento != null;
-
+ 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          editando
-              ? 'Editar Lançamento'
-              : 'Novo Lançamento',
+          editando ? 'Editar Lançamento' : 'Novo Lançamento',
         ),
       ),
       body: Padding(
@@ -125,13 +120,10 @@ class _LancamentoFormScreenState
                   return null;
                 },
               ),
-
               const SizedBox(height: 16),
-
               TextFormField(
                 controller: valorController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(
+                keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 decoration: const InputDecoration(
@@ -142,20 +134,17 @@ class _LancamentoFormScreenState
                   if (value == null || value.isEmpty) {
                     return 'Informe o valor';
                   }
-
+ 
                   if (double.tryParse(
-                        value.replaceAll(',', '.'),
-                      ) ==
-                      null) {
+                        value.replaceAll('.', '').replaceAll(',', '.'),
+                      ) == null) {
                     return 'Valor inválido';
                   }
-
+ 
                   return null;
                 },
               ),
-
               const SizedBox(height: 16),
-
               DropdownButtonFormField<String>(
                 value: tipo,
                 decoration: const InputDecoration(
@@ -178,9 +167,7 @@ class _LancamentoFormScreenState
                   });
                 },
               ),
-
               const SizedBox(height: 16),
-
               DropdownButtonFormField<int>(
                 value: categoriaId,
                 decoration: const InputDecoration(
@@ -207,9 +194,7 @@ class _LancamentoFormScreenState
                   });
                 },
               ),
-
               const SizedBox(height: 16),
-
               ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -226,9 +211,7 @@ class _LancamentoFormScreenState
                 ),
                 onTap: selecionarData,
               ),
-
               const SizedBox(height: 24),
-
               ElevatedButton.icon(
                 onPressed: salvar,
                 icon: const Icon(Icons.save),
